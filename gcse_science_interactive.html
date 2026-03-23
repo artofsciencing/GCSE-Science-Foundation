@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCSE Science — Interactive Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1420;
+    --bg3: #111b2e;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8edf5;
+    --muted: #6b7a95;
+    --bio: #00e5a0;
+    --bio-dim: rgba(0,229,160,0.12);
+    --chem: #ff6b35;
+    --chem-dim: rgba(255,107,53,0.12);
+    --phys: #4d9fff;
+    --phys-dim: rgba(77,159,255,0.12);
+    --accent: #c8ff57;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(77,159,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,159,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 2rem 3rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+    background: rgba(8,12,20,0.8);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo-mark {
+    width: 42px; height: 42px;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: -1px;
+    font-weight: 700;
+  }
+
+  .logo-text { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    width: 140px; height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--bio));
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 3rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--bio), var(--phys));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 540px;
+    line-height: 1.65;
+    margin-bottom: 2.5rem;
+    font-weight: 400;
+  }
+
+  /* SUBJECT TABS */
+  .subject-nav {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .subject-tab {
+    padding: 0.7rem 1.6rem;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--muted);
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .subject-tab:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+
+  .subject-tab.active-bio {
+    background: var(--bio-dim);
+    border-color: var(--bio);
+    color: var(--bio);
+  }
+  .subject-tab.active-chem {
+    background: var(--chem-dim);
+    border-color: var(--chem);
+    color: var(--chem);
+  }
+  .subject-tab.active-phys {
+    background: var(--phys-dim);
+    border-color: var(--phys);
+    color: var(--phys);
+  }
+
+  /* MAIN CONTENT */
+  .content-area {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 5rem;
+  }
+
+  .subject-panel { display: none; }
+  .subject-panel.active { display: block; animation: fadeUp 0.4s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    gap: 2rem;
+  }
+
+  .panel-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .panel-title.bio { color: var(--bio); }
+  .panel-title.chem { color: var(--chem); }
+  .panel-title.phys { color: var(--phys); }
+
+  .panel-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 480px;
+    margin-top: 0.5rem;
+    font-weight: 400;
+  }
+
+  /* TOPIC GRID */
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 3rem;
+  }
+
+  .topic-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+
+  .topic-card:hover {
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .topic-card.open {
+    grid-column: 1 / -1;
+  }
+
+  .topic-header {
+    padding: 1.4rem 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .topic-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 28px;
+  }
+
+  .topic-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .bio .topic-icon { background: var(--bio-dim); }
+  .chem .topic-icon { background: var(--chem-dim); }
+  .phys .topic-icon { background: var(--phys-dim); }
+
+  .topic-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .topic-chevron {
+    font-size: 0.7rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .topic-card.open .topic-chevron { transform: rotate(180deg); }
+
+  .topic-body {
+    display: none;
+    padding: 0 1.6rem 1.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .topic-card.open .topic-body { display: block; animation: fadeIn 0.3s; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .topic-body-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  @media (max-width: 640px) { .topic-body-inner { grid-template-columns: 1fr; } }
+
+  .concept-block h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.8rem;
+    color: var(--muted);
+  }
+
+  .key-points { list-style: none; }
+
+  .key-points li {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 400;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .key-points li:last-child { border-bottom: none; }
+
+  .bullet {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  .bio .bullet { background: var(--bio); }
+  .chem .bullet { background: var(--chem); }
+  .phys .bullet { background: var(--phys); }
+
+  .formula-box {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+    line-height: 1.8;
+  }
+
+  .exam-tip {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .bio .exam-tip { background: var(--bio-dim); border-left: 3px solid var(--bio); color: var(--text); }
+  .chem .exam-tip { background: var(--chem-dim); border-left: 3px solid var(--chem); color: var(--text); }
+  .phys .exam-tip { background: var(--phys-dim); border-left: 3px solid var(--phys); color: var(--text); }
+
+  .exam-tip strong { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 0.3rem; }
+
+  /* QUIZ SECTION */
+  .quiz-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-top: 1rem;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.8rem;
+  }
+
+  .quiz-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .quiz-score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .quiz-q {
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-q-text {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .quiz-q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 540px) { .quiz-options { grid-template-columns: 1fr; } }
+
+  .quiz-opt {
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.87rem;
+    background: var(--bg3);
+    transition: all 0.18s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .quiz-opt.correct { border-color: var(--bio); background: var(--bio-dim); color: var(--bio); }
+  .quiz-opt.wrong { border-color: var(--chem); background: var(--chem-dim); color: var(--chem); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    font-size: 0.83rem;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    display: none;
+    font-weight: 600;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: var(--bio-dim); color: var(--bio); }
+  .quiz-feedback.wrong { background: var(--chem-dim); color: var(--chem); }
+
+  .quiz-nav {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .btn {
+    padding: 0.75rem 1.8rem;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #080c14;
+  }
+
+  .btn-accent:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .stat-value.bio { color: var(--bio); }
+  .stat-value.chem { color: var(--chem); }
+  .stat-value.phys { color: var(--phys); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 400px; height: 400px; background: var(--bio); top: -100px; right: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: var(--phys); bottom: 100px; left: -80px; }
+
+  @media (max-width: 768px) {
+    header { padding: 1.2rem 1.5rem; }
+    .hero, .subject-nav, .content-area { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero { padding-top: 3rem; }
+    .stats-row { grid-template-columns: 1fr; }
+    .topics-grid { grid-template-columns: 1fr; }
+    .panel-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="wrapper">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">SCI</div>
+    <div class="logo-text">GCSE <span>Science</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <span id="progressLabel">0% complete</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">AQA / Edexcel / OCR Aligned</div>
+  <h1>Master <em>GCSE Science</em><br>from first principles.</h1>
+  <p class="hero-sub">Explore Biology, Chemistry and Physics through structured topic breakdowns, key formulae, and instant self-assessment quizzes. Built for Year 10–11.</p>
+</div>
+
+<div class="subject-nav" id="subjectNav">
+  <button class="subject-tab active-bio" onclick="switchSubject('bio', this)">🧬 Biology</button>
+  <button class="subject-tab" onclick="switchSubject('chem', this)">⚗️ Chemistry</button>
+  <button class="subject-tab" onclick="switchSubject('phys', this)">⚡ Physics</button>
+</div>
+
+<div class="content-area">
+
+  <!-- ========== BIOLOGY ========== -->
+  <div class="subject-panel active bio" id="panel-bio">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title bio">Biology</div>
+        <p class="panel-desc">From cells to ecosystems — covering all major GCSE Biology units including genetics, evolution, and homeostasis.</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Topics</div><div class="stat-value bio">8</div></div>
+      <div class="stat-card"><div class="stat-label">Key Terms</div><div class="stat-value bio">80+</div></div>
+      <div class="stat-card"><div class="stat-label">Quiz Qs</div><div class="stat-value bio">5</div></div>
+    </div>
+
+    <div class="topics-grid" id="bio-grid">
+
+      <!-- TOPIC 1 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">01</span>
+          <div class="topic-icon">🔬</div>
+          <span class="topic-name">Cell Biology</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Prokaryotic vs eukaryotic cells — size, nucleus, organelles</li>
+                <li><span class="bullet bio"></span>Animal, plant & bacterial cell structures & functions</li>
+                <li><span class="bullet bio"></span>Microscopy — light vs electron, magnification & resolution</li>
+                <li><span class="bullet bio"></span>Cell specialisation & differentiation</li>
+                <li><span class="bullet bio"></span>Stem cells — embryonic, adult, therapeutic uses</li>
+                <li><span class="bullet bio"></span>Diffusion, osmosis, active transport</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Formulae & Recall</h4>
+              <div class="formula-box">
+Magnification = image size / actual size
+
+Mitosis → 2 identical diploid cells
+Meiosis → 4 non-identical haploid cells
+
+Surface area : Volume ratio
+↑ SA:Vol = faster diffusion rate</div>
+              <div class="exam-tip bio">
+                <strong>⭐ Exam Tip</strong>
+                Always state the magnification AND the actual size when describing specimens. Don't confuse mitosis (growth/repair) with meiosis (gametes).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 2 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">02</span>
+          <div class="topic-icon">🧫</div>
+          <span class="topic-name">Organisation & Disease</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Organ systems: digestive, circulatory, respiratory</li>
+                <li><span class="bullet bio"></span>Enzymes — active site, lock & key model, denaturation</li>
+                <li><span class="bullet bio"></span>Blood components: plasma, red/white cells, platelets</li>
+                <li><span class="bullet bio"></span>Heart structure and the cardiac cycle</li>
+                <li><span class="bullet bio"></span>Coronary heart disease — risk factors, treatments</li>
+                <li><span class="bullet bio"></span>Cancer — benign vs malignant tumours</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Amylase → starch → maltose (mouth)
+Protease → protein → amino acids
+Lipase → lipids → fatty acids + glycerol
+
+Optimum temp of most enzymes: ~37°C
+pH optimum: pepsin = 2, amylase = 7</div>
+              <div class="exam-tip bio">
+                <strong>⭐ Exam Tip</strong>
+                Draw and label the heart confidently. Know the path of blood: vena cava → right atrium → right ventricle → lungs → left atrium → left ventricle → aorta.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 3 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">03</span>
+          <div class="topic-icon">🛡️</div>
+          <span class="topic-name">Infection & Response</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Pathogens: bacteria, viruses, fungi, protists</li>
+                <li><span class="bullet bio"></span>Spreading diseases — vectors, hygiene, vaccination</li>
+                <li><span class="bullet bio"></span>Immune response — phagocytosis, antibodies, memory cells</li>
+                <li><span class="bullet bio"></span>Vaccination — herd immunity, pros/cons</li>
+                <li><span class="bullet bio"></span>Antibiotics — mechanism, resistance, MRSA</li>
+                <li><span class="bullet bio"></span>Drug development & clinical trials</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Virus examples: influenza, HIV, measles
+Bacteria examples: Salmonella, TB
+
+Active immunity: body makes own antibodies
+Passive immunity: antibodies given to you
+(e.g. breast milk, injection)</div>
+              <div class="exam-tip bio">
+                <strong>⭐ Exam Tip</strong>
+                Antibiotics kill bacteria but NOT viruses. This is a very common exam error. Always explain how memory cells provide long-term immunity.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 4 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">04</span>
+          <div class="topic-icon">🌿</div>
+          <span class="topic-name">Bioenergetics</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Photosynthesis — light-dependent & independent stages</li>
+                <li><span class="bullet bio"></span>Factors limiting photosynthesis — light, CO₂, temp</li>
+                <li><span class="bullet bio"></span>Aerobic & anaerobic respiration</li>
+                <li><span class="bullet bio"></span>Fermentation in yeast and muscle cells</li>
+                <li><span class="bullet bio"></span>Response to exercise — glucose, oxygen debt</li>
+                <li><span class="bullet bio"></span>Metabolism — anabolism vs catabolism</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Core Equations</h4>
+              <div class="formula-box">
+Photosynthesis:
+6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂
+(light energy required)
+
+Aerobic respiration:
+C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP
+
+Anaerobic (animal):
+Glucose → lactic acid
+
+Anaerobic (yeast):
+Glucose → ethanol + CO₂</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 5 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">05</span>
+          <div class="topic-icon">🧠</div>
+          <span class="topic-name">Homeostasis & Response</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Nervous system — CNS, PNS, reflex arcs</li>
+                <li><span class="bullet bio"></span>Synapse structure and neurotransmitter function</li>
+                <li><span class="bullet bio"></span>Hormones vs nervous system responses</li>
+                <li><span class="bullet bio"></span>Blood glucose — insulin, glucagon, diabetes types</li>
+                <li><span class="bullet bio"></span>Thermoregulation — sweating, shivering, vasodilation</li>
+                <li><span class="bullet bio"></span>Osmoregulation — kidneys and ADH</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Reflex arc path:
+Stimulus → receptor → sensory neuron
+→ relay neuron → motor neuron
+→ effector → response
+
+Type 1 Diabetes: no insulin produced
+Type 2 Diabetes: cells don't respond
+Normal blood glucose: ~4–8 mmol/L</div>
+              <div class="exam-tip bio">
+                <strong>⭐ Exam Tip</strong>
+                Remember negative feedback — insulin lowers blood glucose, glucagon raises it. They work antagonistically.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 6 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">06</span>
+          <div class="topic-icon">🧬</div>
+          <span class="topic-name">Inheritance & Genetics</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>DNA structure — double helix, bases (A-T, C-G)</li>
+                <li><span class="bullet bio"></span>Genes, alleles — dominant, recessive, codominant</li>
+                <li><span class="bullet bio"></span>Punnett squares — monohybrid crosses</li>
+                <li><span class="bullet bio"></span>Sex determination — XX, XY chromosomes</li>
+                <li><span class="bullet bio"></span>Inherited disorders — cystic fibrosis, polydactyly</li>
+                <li><span class="bullet bio"></span>Genetic engineering, GMOs, gene therapy</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Recall</h4>
+              <div class="formula-box">
+DNA bases: Adenine-Thymine, Cytosine-Guanine
+Protein synthesis: DNA → mRNA → protein
+
+Homozygous: BB or bb
+Heterozygous: Bb
+Phenotype ratio (monohybrid Bb×Bb):
+3 dominant : 1 recessive</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 7 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">07</span>
+          <div class="topic-icon">🦕</div>
+          <span class="topic-name">Evolution & Classification</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Darwin's natural selection — variation, selection pressure</li>
+                <li><span class="bullet bio"></span>Evidence for evolution: fossils, antibiotic resistance</li>
+                <li><span class="bullet bio"></span>Classification — kingdom, phylum, class, order, family, genus, species</li>
+                <li><span class="bullet bio"></span>Binomial naming system</li>
+                <li><span class="bullet bio"></span>Speciation — geographic isolation</li>
+                <li><span class="bullet bio"></span>Evolutionary trees (phylogenetics)</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Exam Recall</h4>
+              <div class="formula-box">
+Classification hierarchy:
+King → Phylum → Class → Order → Family → Genus → Species
+
+Binomial: Genus species (e.g. Homo sapiens)
+Domain → Kingdom → Phylum…</div>
+              <div class="exam-tip bio">
+                <strong>⭐ Exam Tip</strong>
+                Natural selection doesn't mean organisms "try to adapt" — it's about individuals with useful variations surviving to reproduce and pass on their genes.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC 8 -->
+      <div class="topic-card bio" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">08</span>
+          <div class="topic-icon">🌍</div>
+          <span class="topic-name">Ecology</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet bio"></span>Ecosystems — biotic and abiotic factors</li>
+                <li><span class="bullet bio"></span>Food chains & food webs — producers, consumers, decomposers</li>
+                <li><span class="bullet bio"></span>Energy transfer — 10% rule, pyramid of biomass</li>
+                <li><span class="bullet bio"></span>Carbon cycle, water cycle, nitrogen cycle</li>
+                <li><span class="bullet bio"></span>Biodiversity — threats, conservation, IUCN</li>
+                <li><span class="bullet bio"></span>Human impacts — deforestation, global warming, pollution</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Only ~10% of energy transfers
+between trophic levels
+
+Decomposers: bacteria + fungi
+recycle nutrients back to soil
+
+Indicator species:
+Lichens → clean air
+Mayfly larvae → clean water</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end bio-grid -->
+
+    <!-- BIO QUIZ -->
+    <div class="quiz-section">
+      <div class="quiz-header">
+        <div class="quiz-title">🧬 Biology Quick Quiz</div>
+        <div class="quiz-score-badge" id="bio-score">Score: 0 / 5</div>
+      </div>
+      <div id="bio-quiz-container"></div>
+      <div class="quiz-nav">
+        <span id="bio-q-counter" style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted)">Question 1 of 5</span>
+        <div style="display:flex;gap:0.6rem">
+          <button class="btn btn-ghost" onclick="prevQ('bio')">← Back</button>
+          <button class="btn btn-accent" onclick="nextQ('bio')">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- end bio panel -->
+
+
+  <!-- ========== CHEMISTRY ========== -->
+  <div class="subject-panel chem" id="panel-chem">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title chem">Chemistry</div>
+        <p class="panel-desc">Atomic structure to organic chemistry — the complete GCSE Chemistry course with equations, calculations and exam techniques.</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Topics</div><div class="stat-value chem">8</div></div>
+      <div class="stat-card"><div class="stat-label">Equations</div><div class="stat-value chem">40+</div></div>
+      <div class="stat-card"><div class="stat-label">Quiz Qs</div><div class="stat-value chem">5</div></div>
+    </div>
+
+    <div class="topics-grid" id="chem-grid">
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">01</span>
+          <div class="topic-icon">⚛️</div>
+          <span class="topic-name">Atomic Structure & Periodic Table</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Subatomic particles — proton, neutron, electron; charges & masses</li>
+                <li><span class="bullet chem"></span>Atomic number vs mass number; isotopes</li>
+                <li><span class="bullet chem"></span>Electronic configuration — shells and orbitals</li>
+                <li><span class="bullet chem"></span>Development of atomic models — Dalton, Thomson, Rutherford, Bohr</li>
+                <li><span class="bullet chem"></span>Periodic table structure — groups, periods, metals/non-metals</li>
+                <li><span class="bullet chem"></span>Group 1, 7, 0 properties and trends</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Proton: +1 charge, relative mass 1
+Neutron: 0 charge, relative mass 1
+Electron: -1 charge, relative mass ~0
+
+Mass number = protons + neutrons
+Atomic number = protons
+
+Isotopes: same element, different
+number of neutrons</div>
+              <div class="exam-tip chem">
+                <strong>⭐ Exam Tip</strong>
+                Reactivity in Group 1 increases DOWN the group (outer electron further from nucleus). In Group 7 it DECREASES down the group. Always justify with electron shielding.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">02</span>
+          <div class="topic-icon">🔗</div>
+          <span class="topic-name">Bonding, Structure & Properties</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Ionic bonding — electron transfer, lattice structure</li>
+                <li><span class="bullet chem"></span>Covalent bonding — electron sharing, simple molecular vs giant</li>
+                <li><span class="bullet chem"></span>Metallic bonding — delocalised electrons, properties</li>
+                <li><span class="bullet chem"></span>Giant structures — diamond, graphite, silicon dioxide</li>
+                <li><span class="bullet chem"></span>Intermolecular forces — van der Waals, hydrogen bonds</li>
+                <li><span class="bullet chem"></span>Polymers — monomers, addition vs condensation</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Ionic: high MP, conducts when molten
+Simple covalent: low MP, no conductivity
+Giant covalent: very high MP, hard
+
+Diamond: 4 covalent bonds → very hard
+Graphite: 3 bonds → layers slide,
+conducts electricity (delocalised e⁻)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">03</span>
+          <div class="topic-icon">⚗️</div>
+          <span class="topic-name">Quantitative Chemistry</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Relative formula mass (Mr) and moles</li>
+                <li><span class="bullet chem"></span>Conservation of mass in reactions</li>
+                <li><span class="bullet chem"></span>Balancing equations</li>
+                <li><span class="bullet chem"></span>Concentration calculations (mol/dm³)</li>
+                <li><span class="bullet chem"></span>Percentage yield and atom economy</li>
+                <li><span class="bullet chem"></span>Titration calculations</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Core Formulae</h4>
+              <div class="formula-box">
+Moles = mass / Mr
+
+Concentration = moles / volume (dm³)
+
+% yield = (actual/theoretical) × 100
+
+Atom economy =
+(mass of desired product / total mass
+of all products) × 100
+
+1 mole of gas at RTP = 24 dm³</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">04</span>
+          <div class="topic-icon">🔥</div>
+          <span class="topic-name">Chemical Changes</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Reactivity series of metals</li>
+                <li><span class="bullet chem"></span>Extraction of metals — reduction, electrolysis</li>
+                <li><span class="bullet chem"></span>Acids & bases — pH scale, neutralisation</li>
+                <li><span class="bullet chem"></span>Strong vs weak acids — ionisation</li>
+                <li><span class="bullet chem"></span>Salt production — titration, precipitation</li>
+                <li><span class="bullet chem"></span>Electrolysis — molten vs solution, half equations</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Reactions</h4>
+              <div class="formula-box">
+Acid + metal → salt + hydrogen
+Acid + base → salt + water
+Acid + carbonate → salt + H₂O + CO₂
+
+Reactivity series (high→low):
+K, Na, Ca, Mg, Al, Zn, Fe, Cu, Ag, Au
+
+At cathode (−): reduction (metal deposited)
+At anode (+): oxidation (gas released)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">05</span>
+          <div class="topic-icon">⚡</div>
+          <span class="topic-name">Energy Changes</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Exothermic vs endothermic reactions</li>
+                <li><span class="bullet chem"></span>Bond energy calculations — breaking vs making bonds</li>
+                <li><span class="bullet chem"></span>Activation energy and reaction profiles</li>
+                <li><span class="bullet chem"></span>Cells and batteries — chemical to electrical energy</li>
+                <li><span class="bullet chem"></span>Fuel cells — hydrogen fuel cells, advantages</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Calculations</h4>
+              <div class="formula-box">
+ΔH = energy in (breaking) − energy out (making)
+
+Exothermic: ΔH negative (−)
+  → products at lower energy level
+  → releases heat to surroundings
+
+Endothermic: ΔH positive (+)
+  → products at higher energy level
+  → absorbs heat from surroundings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">06</span>
+          <div class="topic-icon">💨</div>
+          <span class="topic-name">Rates of Reaction & Equilibrium</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Collision theory — frequency and energy of collisions</li>
+                <li><span class="bullet chem"></span>Factors: temperature, concentration, surface area, catalysts</li>
+                <li><span class="bullet chem"></span>Measuring rate — gas volume, mass loss, colour change</li>
+                <li><span class="bullet chem"></span>Reversible reactions and dynamic equilibrium</li>
+                <li><span class="bullet chem"></span>Le Chatelier's principle</li>
+                <li><span class="bullet chem"></span>Haber Process — N₂ + H₂ → NH₃</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Rate = quantity of reactant used
+       or product formed / time
+
+Haber Process: N₂ + 3H₂ ⇌ 2NH₃
+Conditions: 450°C, 200 atm, Fe catalyst
+
+Le Chatelier's: equilibrium shifts to
+counteract any imposed change</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">07</span>
+          <div class="topic-icon">🧪</div>
+          <span class="topic-name">Organic Chemistry</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Alkanes — saturated hydrocarbons, general formula CₙH₂ₙ₊₂</li>
+                <li><span class="bullet chem"></span>Alkenes — unsaturated, CₙH₂ₙ, addition reactions</li>
+                <li><span class="bullet chem"></span>Crude oil — fractional distillation, fractions</li>
+                <li><span class="bullet chem"></span>Combustion — complete vs incomplete</li>
+                <li><span class="bullet chem"></span>Cracking — thermal and catalytic</li>
+                <li><span class="bullet chem"></span>Alcohols, carboxylic acids, esters</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Test for alkenes: bromine water
+→ orange to colourless = C=C present
+
+Complete combustion:
+hydrocarbon + O₂ → CO₂ + H₂O
+
+Incomplete combustion → CO (toxic)
++ carbon (soot) produced
+
+Ester formation: alcohol + carboxylic acid
+→ ester + water (with acid catalyst)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card chem" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">08</span>
+          <div class="topic-icon">🌎</div>
+          <span class="topic-name">Earth & Atmospheric Science</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet chem"></span>Atmosphere composition — N₂ (78%), O₂ (21%), Ar, CO₂</li>
+                <li><span class="bullet chem"></span>Evolution of the atmosphere — early Earth, photosynthesis role</li>
+                <li><span class="bullet chem"></span>Greenhouse gases — CO₂, CH₄, H₂O vapour</li>
+                <li><span class="bullet chem"></span>Climate change — evidence, impacts, mitigation</li>
+                <li><span class="bullet chem"></span>Pollutants — CO, SO₂, NOₓ, particulates</li>
+                <li><span class="bullet chem"></span>Water treatment — filtration, sedimentation, chlorination</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Acid rain: SO₂ + H₂O → H₂SO₃
+NOₓ + H₂O → HNO₃
+
+Greenhouse effect: IR radiation
+absorbed and re-emitted by gases
+→ warms Earth's surface
+
+Carbon footprint: total CO₂ equivalent
+from an activity/product</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CHEM QUIZ -->
+    <div class="quiz-section">
+      <div class="quiz-header">
+        <div class="quiz-title">⚗️ Chemistry Quick Quiz</div>
+        <div class="quiz-score-badge" id="chem-score">Score: 0 / 5</div>
+      </div>
+      <div id="chem-quiz-container"></div>
+      <div class="quiz-nav">
+        <span id="chem-q-counter" style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted)">Question 1 of 5</span>
+        <div style="display:flex;gap:0.6rem">
+          <button class="btn btn-ghost" onclick="prevQ('chem')">← Back</button>
+          <button class="btn btn-accent" onclick="nextQ('chem')">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PHYSICS ========== -->
+  <div class="subject-panel phys" id="panel-phys">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title phys">Physics</div>
+        <p class="panel-desc">Forces, waves, electricity and space — all GCSE Physics units with key equations, calculations and common exam traps.</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Topics</div><div class="stat-value phys">8</div></div>
+      <div class="stat-card"><div class="stat-label">Equations</div><div class="stat-value phys">25+</div></div>
+      <div class="stat-card"><div class="stat-label">Quiz Qs</div><div class="stat-value phys">5</div></div>
+    </div>
+
+    <div class="topics-grid" id="phys-grid">
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">01</span>
+          <div class="topic-icon">⚡</div>
+          <span class="topic-name">Electricity</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Current, voltage, resistance — definitions and units</li>
+                <li><span class="bullet phys"></span>Ohm's Law — V = IR (resistors in series & parallel)</li>
+                <li><span class="bullet phys"></span>I-V characteristics — resistor, filament, diode</li>
+                <li><span class="bullet phys"></span>Power, energy transfer</li>
+                <li><span class="bullet phys"></span>Mains electricity — AC vs DC, domestic wiring</li>
+                <li><span class="bullet phys"></span>Static electricity, electric fields</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+V = IR (Ohm's Law)
+P = IV = I²R = V²/R
+E = Pt = QV
+Q = It
+
+Series: R_total = R₁ + R₂ + ...
+Parallel: 1/R_total = 1/R₁ + 1/R₂ + ...
+
+Mains supply: ~230V, 50Hz AC (UK)</div>
+              <div class="exam-tip phys">
+                <strong>⭐ Exam Tip</strong>
+                In parallel circuits, voltage is the SAME across each branch. In series, current is the SAME throughout. Distinguish clearly in exam answers.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">02</span>
+          <div class="topic-icon">🧲</div>
+          <span class="topic-name">Magnetism & Electromagnetism</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Permanent vs induced magnets; magnetic field lines</li>
+                <li><span class="bullet phys"></span>Electromagnetism — solenoids, Fleming's left-hand rule</li>
+                <li><span class="bullet phys"></span>Motor effect — force on a current-carrying conductor</li>
+                <li><span class="bullet phys"></span>Electric motors and loudspeakers</li>
+                <li><span class="bullet phys"></span>Electromagnetic induction — Faraday, Lenz's law</li>
+                <li><span class="bullet phys"></span>Transformers — step-up, step-down, power transmission</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+F = BIL (motor force)
+
+Transformer equation:
+Vₛ/Vₚ = Nₛ/Nₚ
+
+Power: Vₚ × Iₚ = Vₛ × Iₛ
+(100% efficient transformer)
+
+Fleming's left-hand rule:
+Thumb = motion, Index = field,
+Middle = current</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">03</span>
+          <div class="topic-icon">🏃</div>
+          <span class="topic-name">Forces & Motion</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Scalar vs vector quantities</li>
+                <li><span class="bullet phys"></span>Distance-time and velocity-time graphs</li>
+                <li><span class="bullet phys"></span>Newton's three laws of motion</li>
+                <li><span class="bullet phys"></span>Stopping distance — thinking + braking</li>
+                <li><span class="bullet phys"></span>Momentum, impulse and conservation</li>
+                <li><span class="bullet phys"></span>Work done, kinetic and gravitational potential energy</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+v = u + at
+s = ut + ½at²
+v² = u² + 2as
+
+F = ma
+p = mv (momentum)
+W = Fd (work done)
+KE = ½mv²
+GPE = mgh
+
+Power = work done / time = Fv</div>
+              <div class="exam-tip phys">
+                <strong>⭐ Exam Tip</strong>
+                The gradient of a distance-time graph = speed. The gradient of a velocity-time graph = acceleration. Area under a v-t graph = distance.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">04</span>
+          <div class="topic-icon">🌊</div>
+          <span class="topic-name">Waves</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Transverse vs longitudinal waves</li>
+                <li><span class="bullet phys"></span>Wave properties — amplitude, frequency, wavelength, speed</li>
+                <li><span class="bullet phys"></span>Reflection, refraction, diffraction</li>
+                <li><span class="bullet phys"></span>Electromagnetic spectrum — properties and uses</li>
+                <li><span class="bullet phys"></span>Sound — compression waves, frequency and pitch</li>
+                <li><span class="bullet phys"></span>Ultrasound — medical imaging, sonar</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+v = fλ (wave speed)
+T = 1/f (period)
+
+EM spectrum (low→high frequency):
+Radio → Microwave → IR → Visible
+→ UV → X-ray → Gamma
+
+Speed of light in vacuum:
+3 × 10⁸ m/s
+
+Snell's law: n₁sinθ₁ = n₂sinθ₂</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">05</span>
+          <div class="topic-icon">☢️</div>
+          <span class="topic-name">Radioactivity & Nuclear Physics</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Alpha, beta, gamma — nature, penetration, ionisation</li>
+                <li><span class="bullet phys"></span>Nuclear equations — mass number & atomic number conservation</li>
+                <li><span class="bullet phys"></span>Half-life — definition and calculations</li>
+                <li><span class="bullet phys"></span>Background radiation sources</li>
+                <li><span class="bullet phys"></span>Uses of radiation — medical, industrial, dating</li>
+                <li><span class="bullet phys"></span>Nuclear fission vs fusion — energy release</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+α particle: ²₄He (stopped by paper)
+β particle: ⁰₋₁e (stopped by 3mm Al)
+γ radiation: ⁰₀γ (reduced by lead/concrete)
+
+Half-life: time for activity to halve
+After n half-lives: N = N₀ × (½)ⁿ
+
+Fission: large nucleus splits (U-235)
+Fusion: small nuclei merge (H → He)
+Fusion releases MORE energy per kg</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">06</span>
+          <div class="topic-icon">🔋</div>
+          <span class="topic-name">Energy</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Energy stores and transfers — kinetic, gravitational, thermal, chemical, nuclear, elastic</li>
+                <li><span class="bullet phys"></span>Conservation of energy — first law of thermodynamics</li>
+                <li><span class="bullet phys"></span>Efficiency — useful energy out / total energy in</li>
+                <li><span class="bullet phys"></span>Renewable vs non-renewable energy resources</li>
+                <li><span class="bullet phys"></span>Global energy demands and sustainability</li>
+                <li><span class="bullet phys"></span>Specific heat capacity</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+Efficiency = useful output / total input
+(× 100 for %)
+
+E = mcΔT
+(specific heat capacity)
+c of water = 4,200 J/kg°C
+
+E = mL (latent heat)
+
+Power = energy / time (W = J/s)
+1 kWh = 3,600,000 J</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">07</span>
+          <div class="topic-icon">🔩</div>
+          <span class="topic-name">Particle Model of Matter</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>States of matter — solid, liquid, gas; particle arrangement</li>
+                <li><span class="bullet phys"></span>Changes of state — melting, boiling, sublimation</li>
+                <li><span class="bullet phys"></span>Internal energy — kinetic + potential energy of particles</li>
+                <li><span class="bullet phys"></span>Specific heat capacity and latent heat</li>
+                <li><span class="bullet phys"></span>Gas pressure and volume — Boyle's Law</li>
+                <li><span class="bullet phys"></span>Absolute zero (0 K = −273°C)</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Equations</h4>
+              <div class="formula-box">
+Boyle's Law: p₁V₁ = p₂V₂
+(constant temperature)
+
+Pressure Law: p₁/T₁ = p₂/T₂
+(constant volume)
+
+T(K) = T(°C) + 273
+
+Density = mass / volume (kg/m³)
+
+pV = nRT (ideal gas — HT only)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic-card phys" onclick="toggleTopic(this)">
+        <div class="topic-header">
+          <span class="topic-num">08</span>
+          <div class="topic-icon">🌌</div>
+          <span class="topic-name">Space Physics</span>
+          <span class="topic-chevron">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-body-inner">
+            <div class="concept-block">
+              <h4>Key Concepts</h4>
+              <ul class="key-points">
+                <li><span class="bullet phys"></span>Solar system — planets, moons, asteroids, comets</li>
+                <li><span class="bullet phys"></span>Life cycle of stars — nebula to neutron star/black hole</li>
+                <li><span class="bullet phys"></span>The Big Bang theory — evidence (CMB, red-shift)</li>
+                <li><span class="bullet phys"></span>Red-shift and expanding universe</li>
+                <li><span class="bullet phys"></span>Gravitational fields — orbital speed and radius</li>
+                <li><span class="bullet phys"></span>Dark matter and dark energy (overview)</li>
+              </ul>
+            </div>
+            <div class="concept-block">
+              <h4>Key Facts</h4>
+              <div class="formula-box">
+Star lifecycle (sun-sized):
+Nebula → protostar → main sequence
+→ red giant → white dwarf
+
+Massive star: → supergiant
+→ supernova → neutron star/black hole
+
+Red shift: galaxies moving away
+→ wavelengths stretched
+→ evidence for Big Bang expansion</div>
+              <div class="exam-tip phys">
+                <strong>⭐ Exam Tip</strong>
+                Always link red-shift to the expanding universe and the Big Bang. The further a galaxy, the greater its red-shift and the faster it recedes.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PHYS QUIZ -->
+    <div class="quiz-section">
+      <div class="quiz-header">
+        <div class="quiz-title">⚡ Physics Quick Quiz</div>
+        <div class="quiz-score-badge" id="phys-score">Score: 0 / 5</div>
+      </div>
+      <div id="phys-quiz-container"></div>
+      <div class="quiz-nav">
+        <span id="phys-q-counter" style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted)">Question 1 of 5</span>
+        <div style="display:flex;gap:0.6rem">
+          <button class="btn btn-ghost" onclick="prevQ('phys')">← Back</button>
+          <button class="btn btn-accent" onclick="nextQ('phys')">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end content-area -->
+
+<footer>GCSE Science Learning Hub &nbsp;·&nbsp; AQA / Edexcel / OCR Syllabus Coverage &nbsp;·&nbsp; Year 10–11</footer>
+
+</div><!-- end wrapper -->
+
+<script>
+// ─── SUBJECT SWITCHING ───
+let currentSubject = 'bio';
+
+function switchSubject(subj, btn) {
+  document.querySelectorAll('.subject-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.subject-tab').forEach(t => t.className = 'subject-tab');
+  document.getElementById('panel-' + subj).classList.add('active');
+  btn.classList.add('active-' + subj);
+  currentSubject = subj;
+}
+
+// ─── TOPIC TOGGLE ───
+function toggleTopic(card) {
+  const isOpen = card.classList.contains('open');
+  // close all in same grid
+  const grid = card.parentElement;
+  grid.querySelectorAll('.topic-card').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+  updateProgress();
+}
+
+// ─── PROGRESS ───
+let visited = new Set();
+
+function updateProgress() {
+  document.querySelectorAll('.topic-card.open').forEach(c => {
+    visited.add(c.querySelector('.topic-name').textContent);
+  });
+  const total = document.querySelectorAll('.topic-card').length;
+  const pct = Math.round((visited.size / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% complete';
+}
+
+// ─── QUIZ DATA ───
+const quizData = {
+  bio: [
+    { q: "Which organelle is the 'powerhouse of the cell'?", opts: ["Nucleus","Ribosome","Mitochondria","Chloroplast"], ans: 2 },
+    { q: "What product of anaerobic respiration occurs in human muscle cells?", opts: ["Ethanol","Lactic acid","CO₂","ATP"], ans: 1 },
+    { q: "Which base pairs with Adenine in DNA?", opts: ["Cytosine","Guanine","Uracil","Thymine"], ans: 3 },
+    { q: "What type of immunity is provided by vaccination?", opts: ["Passive artificial","Active artificial","Passive natural","Active natural"], ans: 1 },
+    { q: "Only approximately what percentage of energy transfers between trophic levels?", opts: ["1%","10%","50%","25%"], ans: 1 }
+  ],
+  chem: [
+    { q: "What is the relative formula mass (Mr) of H₂O?", opts: ["16","17","18","20"], ans: 2 },
+    { q: "Which gas is produced at the cathode during electrolysis of brine?", opts: ["Chlorine","Oxygen","Hydrogen","Sodium"], ans: 2 },
+    { q: "What type of reaction releases heat to the surroundings?", opts: ["Endothermic","Exothermic","Reversible","Redox"], ans: 1 },
+    { q: "What is the test for an alkene?", opts: ["Limewater → cloudy","Bromine water → colourless","Litmus paper → red","Universal indicator → green"], ans: 1 },
+    { q: "What conditions are used in the Haber Process?", opts: ["200°C, 1 atm, Pt","450°C, 200 atm, Fe","100°C, 10 atm, Ni","600°C, 400 atm, V₂O₅"], ans: 1 }
+  ],
+  phys: [
+    { q: "What is the unit of electrical resistance?", opts: ["Volt","Ampere","Ohm","Watt"], ans: 2 },
+    { q: "What does the gradient of a velocity-time graph represent?", opts: ["Distance","Speed","Acceleration","Power"], ans: 2 },
+    { q: "Which type of nuclear radiation has the greatest penetrating power?", opts: ["Alpha","Beta","Gamma","They are equal"], ans: 2 },
+    { q: "Which equation gives wave speed?", opts: ["v = ft","v = fλ","v = λ/f","v = f/λ"], ans: 1 },
+    { q: "What is absolute zero in Celsius?", opts: ["0°C","-100°C","-200°C","-273°C"], ans: 3 }
+  ]
+};
+
+const quizState = {
+  bio:  { current: 0, score: 0, answered: Array(5).fill(null) },
+  chem: { current: 0, score: 0, answered: Array(5).fill(null) },
+  phys: { current: 0, score: 0, answered: Array(5).fill(null) }
+};
+
+function renderQuiz(subj) {
+  const state = quizState[subj];
+  const q = quizData[subj][state.current];
+  const container = document.getElementById(subj + '-quiz-container');
+  const answered = state.answered[state.current];
+
+  container.innerHTML = `
+    <div class="quiz-q">
+      <div class="quiz-q-num">QUESTION ${state.current + 1} OF ${quizData[subj].length}</div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((opt, i) => {
+          let cls = '';
+          if (answered !== null) {
+            if (i === q.ans) cls = 'correct';
+            else if (i === answered && answered !== q.ans) cls = 'wrong';
+          }
+          return `<button class="quiz-opt ${cls}" onclick="answerQ('${subj}', ${i})" ${answered !== null ? 'disabled' : ''}>${opt}</button>`;
+        }).join('')}
+      </div>
+      <div class="quiz-feedback ${answered !== null ? 'show ' + (answered === q.ans ? 'correct' : 'wrong') : ''}">
+        ${answered !== null ? (answered === q.ans ? '✓ Correct!' : `✗ Incorrect — the answer is: ${q.opts[q.ans]}`) : ''}
+      </div>
+    </div>
+  `;
+  document.getElementById(subj + '-q-counter').textContent = `Question ${state.current + 1} of ${quizData[subj].length}`;
+  document.getElementById(subj + '-score').textContent = `Score: ${state.score} / ${quizData[subj].length}`;
+}
+
+function answerQ(subj, i) {
+  const state = quizState[subj];
+  if (state.answered[state.current] !== null) return;
+  state.answered[state.current] = i;
+  if (i === quizData[subj][state.current].ans) state.score++;
+  renderQuiz(subj);
+  updateProgress();
+}
+
+function nextQ(subj) {
+  const state = quizState[subj];
+  if (state.current < quizData[subj].length - 1) { state.current++; renderQuiz(subj); }
+}
+
+function prevQ(subj) {
+  const state = quizState[subj];
+  if (state.current > 0) { state.current--; renderQuiz(subj); }
+}
+
+// ─── INIT ───
+['bio','chem','phys'].forEach(s => renderQuiz(s));
+</script>
+</body>
+</html>
